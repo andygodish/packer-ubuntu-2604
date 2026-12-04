@@ -85,12 +85,6 @@ variable "install_k3d" {
   default     = true
 }
 
-variable "install_uds_cli" {
-  type        = bool
-  description = "Install the UDS CLI into the template"
-  default     = true
-}
-
 locals {
   ubuntu_version_name = replace(var.ubuntu_version, ".", "-")
   ubuntu_iso_name     = "ubuntu-${var.ubuntu_version}-live-server-amd64.iso"
@@ -173,7 +167,8 @@ build {
   provisioner "shell" {
     inline = [
       "sudo apt-get update",
-      "sudo apt-get upgrade -y"
+      "sudo apt-get upgrade -y",
+      "sudo apt-get install -y unattended-upgrades nfs-common"
     ]
   }
 
@@ -190,24 +185,6 @@ build {
       "sudo install -m 0755 /tmp/k3d /usr/local/bin/k3d",
       "rm -f /tmp/k3d",
       "k3d version"
-    ]
-  }
-
-  provisioner "shell" {
-    environment_vars = [
-      "INSTALL_UDS_CLI=${var.install_uds_cli}"
-    ]
-
-    inline = [
-      "if [ \"$INSTALL_UDS_CLI\" != \"true\" ]; then echo \"Skipping UDS CLI installation.\"; exit 0; fi",
-      "ARCH=$(dpkg --print-architecture)",
-      "case \"$ARCH\" in amd64|arm64) UDS_DEB_ARCH=$ARCH ;; *) echo \"Unsupported UDS CLI architecture: $ARCH\"; exit 1 ;; esac",
-      "UDS_DEB_URL=$(curl -fsSL https://api.github.com/repos/defenseunicorns/uds-cli/releases/latest | grep -Eo '\"browser_download_url\": \"[^\"]+uds-cli-v[^\"]+-'$UDS_DEB_ARCH'\\.deb\"' | head -n 1 | sed -E 's/.*\"(https:[^\"]+)\".*/\\1/')",
-      "test -n \"$UDS_DEB_URL\"",
-      "curl -fsSL \"$UDS_DEB_URL\" -o /tmp/uds-cli.deb",
-      "sudo apt-get install -y /tmp/uds-cli.deb",
-      "rm -f /tmp/uds-cli.deb",
-      "uds version"
     ]
   }
 

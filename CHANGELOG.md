@@ -1,3 +1,7 @@
+## 26.04.1-8 - 2026-12-04
+
+- [61f0979](https://github.com/andygodish/packer-ubuntu-2604/-/commit/61f09795350c8a42a678438e8c766d152dd73c1a) Move UDS CLI provisioning to UDS VM bootstrap
+
 ## 26.04.1-7 - 2026-10-24
 
 - [db05bc0](https://github.com/andygodish/packer-ubuntu-2604/-/commit/db05bc04ab12569cd55b1e1a1b13033f6c6a2d25) fix: ignore version formatting changes in release workflow
